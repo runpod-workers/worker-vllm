@@ -180,3 +180,106 @@ class TestStreamingUtf8:
         outputs = _stream([bytes([b]) for b in data])
 
         assert "".join(outputs) == text
+
+
+def _run_against(route_handler, stream: bool, timeout: float = 0.5) -> list:
+    """Run one job against a local server with a short REQUEST_TIMEOUT."""
+    import asyncio
+
+    from aiohttp import web
+
+    import handler as handler_module
+
+    async def run():
+        app = web.Application()
+        app.router.add_post("/v1/completions", route_handler)
+        runner = web.AppRunner(app, shutdown_timeout=0.1)
+        await runner.setup()
+        site = web.TCPSite(runner, "127.0.0.1", 0)
+        await site.start()
+        port = runner.addresses[0][1]
+        old_url = handler_module.VLLM_BASE_URL
+        old_timeout = handler_module.REQUEST_TIMEOUT
+        handler_module.VLLM_BASE_URL = f"http://127.0.0.1:{port}"
+        handler_module.REQUEST_TIMEOUT = timeout
+        try:
+            job = {"input": {"route": "/v1/completions", "body": {"model": "m", "prompt": "x", "stream": stream}}}
+            return [item async for item in handler_module.handler(job)]
+        finally:
+            handler_module.VLLM_BASE_URL = old_url
+            handler_module.REQUEST_TIMEOUT = old_timeout
+            await runner.cleanup()
+
+    return asyncio.run(run())
+
+
+async def _never_responds(request):
+    import asyncio
+
+    from aiohttp import web
+
+    await asyncio.sleep(2)
+    return web.json_response({})
+
+
+async def _stalls_mid_stream(request):
+    import asyncio
+
+    from aiohttp import web
+
+    resp = web.StreamResponse(headers={"Content-Type": "text/event-stream"})
+    await resp.prepare(request)
+    for chunk in (b"data: one\n\n", b"data: two\n\n"):
+        await resp.write(chunk)
+        await asyncio.sleep(0.05)
+    await asyncio.sleep(2)
+    return resp
+
+
+_TIMEOUT_ERROR = {
+    "error": {
+        "message": "Request to vLLM timed out after 0.5s (REQUEST_TIMEOUT)",
+        "type": "worker_error",
+        "code": None,
+    }
+}
+
+
+class TestRequestTimeout:
+    """REQUEST_TIMEOUT expiring raises asyncio.TimeoutError, which is not an aiohttp.ClientError."""
+
+    def test_timeout_before_response_headers_yields_one_error(self):
+        outputs = _run_against(_never_responds, stream=False)
+
+        assert outputs == [_TIMEOUT_ERROR]
+
+    def test_timeout_mid_stream_yields_chunks_then_error(self):
+        outputs = _run_against(_stalls_mid_stream, stream=True)
+
+        assert outputs == ["data: one\n\n", "data: two\n\n", _TIMEOUT_ERROR]
+
+    def test_timeout_is_logged_with_message_and_traceback(self, caplog):
+        import asyncio
+
+        _run_against(_never_responds, stream=False)
+
+        records = [r for r in caplog.records if r.getMessage() == "Request to vLLM timed out"]
+        assert len(records) == 1
+        assert records[0].levelname == "ERROR"
+        assert records[0].exc_info[0] is asyncio.TimeoutError
+
+    def test_connection_refused_still_reports_request_failed(self, monkeypatch):
+        import socket
+
+        import handler as handler_module
+
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        monkeypatch.setattr(handler_module, "VLLM_BASE_URL", f"http://127.0.0.1:{port}")
+
+        outputs = _collect({"input": {"route": "/v1/completions", "body": {"model": "m", "prompt": "x"}}})
+
+        assert len(outputs) == 1
+        assert outputs[0]["error"]["type"] == "worker_error"
+        assert outputs[0]["error"]["message"].startswith("Request to vLLM failed: Cannot connect to host")
