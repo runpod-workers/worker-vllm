@@ -19,6 +19,7 @@ When the request body has "stream": true, raw SSE chunks are yielded as they
 arrive; otherwise the parsed JSON response is yielded once.
 """
 
+import asyncio
 import codecs
 import logging
 import os
@@ -169,3 +170,6 @@ async def handler(job: dict) -> AsyncGenerator[Any, None]:
     except aiohttp.ClientError as e:
         logging.exception("Request to vLLM failed")
         yield _error(f"Request to vLLM failed: {e}")
+    except asyncio.TimeoutError:
+        logging.exception("Request to vLLM timed out")
+        yield _error(f"Request to vLLM timed out after {REQUEST_TIMEOUT:g}s (REQUEST_TIMEOUT)")
