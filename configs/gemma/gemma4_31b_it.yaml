@@ -4,7 +4,6 @@ max-model-len: 8192
 dtype: auto
 trust-remote-code: true
 quantization: fp8
-kv-cache-dtype: fp8
 enforce-eager: false
 enable-prefix-caching: true
 enable-chunked-prefill: true
