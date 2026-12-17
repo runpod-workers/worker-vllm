@@ -4,7 +4,7 @@ Run LLMs using [vLLM](https://docs.vllm.ai) with an OpenAI-compatible API
 
 ---
 
-[![RunPod](https://api.runpod.io/badge/runpod-workers/worker-vllm)](https://www.runpod.io/console/hub/runpod-workers/worker-vllm)
+[![Runpod](https://api.runpod.io/badge/runpod-workers/worker-vllm)](https://www.runpod.io/console/hub/runpod-workers/worker-vllm)
 
 Current vLLM version: [0.35.0](https://github.com/vllm-project/vllm/releases/tag/v0.35.0)
 
@@ -23,7 +23,7 @@ This worker is for **queue-based** endpoints. If you want requests routed direct
    ```
 
 4. Set `PORT=8000` as an environment variable and expose `8000/http` under **Expose HTTP Ports** (vLLM serves on 8000 by default). Set `HF_TOKEN` too if your model is gated/private. vLLM already serves the load balancer's default `/ping` health check (and `/health`); to use a different path, set `HEALTH_CHECK_PATH`.
-5. Once a worker is healthy, call any vLLM route directly at `https://<ENDPOINT_ID>.api.runpod.ai/<PATH>` with your RunPod API key. The `model` field is the repo passed to `--model` (unless you also set `--served-model-name`):
+5. Once a worker is healthy, call any vLLM route directly at `https://<ENDPOINT_ID>.api.runpod.ai/<PATH>` with your Runpod API key. The `model` field is the repo passed to `--model` (unless you also set `--served-model-name`):
 
    ```bash
    curl https://<ENDPOINT_ID>.api.runpod.ai/v1/chat/completions \
@@ -79,11 +79,11 @@ For complete configuration options, see the [full configuration documentation](h
 
 ## API Usage
 
-This worker supports two API formats: **RunPod native** and **OpenAI-compatible**.
+This worker supports two API formats: **Runpod native** and **OpenAI-compatible**.
 
-### RunPod Native API
+### Runpod Native API
 
-For testing directly in the RunPod UI, use these examples in your endpoint's request tab.
+For testing directly in the Runpod UI, use these examples in your endpoint's request tab.
 
 #### Chat Completions
 
@@ -149,7 +149,7 @@ For direct text generation without chat format:
 
 ### OpenAI-Compatible API
 
-For external clients and SDKs, use the `/openai/v1` path prefix with your RunPod API key.
+For external clients and SDKs, use the `/openai/v1` path prefix with your Runpod API key.
 
 #### Chat Completions
 
@@ -206,7 +206,7 @@ For external clients and SDKs, use the `/openai/v1` path prefix with your RunPod
 
 **Path:** `/openai/v1/responses`
 
-Supports the [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) format. Note: this route bypasses the RunPod queue and is served directly — use `/openai/` prefixed paths rather than the RunPod job queue for these endpoints.
+Supports the [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) format. Note: this route bypasses the Runpod queue and is served directly — use `/openai/` prefixed paths rather than the Runpod job queue for these endpoints.
 
 ```json
 {
@@ -219,7 +219,7 @@ Supports the [OpenAI Responses API](https://platform.openai.com/docs/api-referen
 
 **Path:** `/openai/v1/messages`
 
-Supports the [Anthropic Messages API](https://docs.anthropic.com/en/api/messages) format. Served directly, bypassing the RunPod queue.
+Supports the [Anthropic Messages API](https://docs.anthropic.com/en/api/messages) format. Served directly, bypassing the Runpod queue.
 
 ```json
 {
@@ -254,7 +254,7 @@ Both APIs return the same response format:
 
 Below are minimal `python` snippets so you can copy-paste to get started quickly.
 
-> Replace `<ENDPOINT_ID>` with your endpoint ID and `<API_KEY>` with a [RunPod API key](https://docs.runpod.io/get-started/api-keys).
+> Replace `<ENDPOINT_ID>` with your endpoint ID and `<API_KEY>` with a [Runpod API key](https://docs.runpod.io/get-started/api-keys).
 
 ### OpenAI compatible API
 
@@ -297,7 +297,7 @@ for response in response_stream:
     print(response.choices[0].delta.content or "", end="", flush=True)
 ```
 
-### RunPod Native API
+### Runpod Native API
 
 ```python
 import requests

@@ -162,7 +162,7 @@ def test_fallback_root_matches_vllm_default(monkeypatch):
 
 @pytest.fixture
 def run_main(monkeypatch, fake_sdk):
-    """Run main() without vLLM or the RunPod SDK; returns (cache roots per launch, handler)."""
+    """Run main() without vLLM or the Runpod SDK; returns (cache roots per launch, handler)."""
     monkeypatch.setenv("MODEL_NAME", "org/model")
     monkeypatch.setattr(main.model_preflight, "check_model_access", lambda: None)
     monkeypatch.setattr(main, "stop_vllm", lambda proc: None)

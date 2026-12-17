@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end test: build/push the worker image, deploy it as a real RunPod
+"""End-to-end test: build/push the worker image, deploy it as a real Runpod
 Serverless endpoint on H100, run the .runpod/tests.json test cases against it,
 then tear the endpoint down.
 

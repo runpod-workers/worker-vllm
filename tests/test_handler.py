@@ -20,7 +20,7 @@ class TestOpenAIPassthrough:
         assert _normalize_job_input({"openai_route": "/v1/models"}) == ("/v1/models", "GET", None)
 
     def test_empty_openai_input_falls_back_to_get(self):
-        # A RunPod GET on /openai/* must not turn into a POST (405 on /v1/models).
+        # A Runpod GET on /openai/* must not turn into a POST (405 on /v1/models).
         assert _normalize_job_input({"openai_route": "/v1/models", "openai_input": {}}) == (
             "/v1/models", "GET", None)
 

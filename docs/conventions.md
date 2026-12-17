@@ -2,17 +2,17 @@
 
 ## Project Overview
 
-**worker-vllm** is a RunPod serverless worker that provides OpenAI-compatible endpoints
+**worker-vllm** is a Runpod serverless worker that provides OpenAI-compatible endpoints
 for Large Language Model (LLM) inference, powered by the vLLM engine. It is a thin
 wrapper around the official [`vllm/vllm-openai`](https://hub.docker.com/r/vllm/vllm-openai)
 server image: instead of importing vLLM in-process (which broke on every vLLM release),
-the worker launches `vllm serve` as a subprocess and proxies RunPod jobs to it over
+the worker launches `vllm serve` as a subprocess and proxies Runpod jobs to it over
 loopback HTTP.
 
 ### Core Purpose
 
 - **Primary Function**: Deploy any Hugging Face LLM as an OpenAI-compatible API endpoint
-- **Platform**: RunPod Serverless infrastructure
+- **Platform**: Runpod Serverless infrastructure
 - **Engine**: vLLM, packaged by upstream in the `vllm/vllm-openai` image
 - **Compatibility**: Drop-in replacement for the OpenAI API (Chat Completions, Models,
   Responses, Messages, Completions), plus any other route the vLLM server exposes
@@ -39,7 +39,7 @@ Container start:
           before the loop starts.)
 
 Per job:
-  RunPod job → handler.py normalize input → aiohttp → 127.0.0.1:$VLLM_PORT/<route>
+  Runpod job → handler.py normalize input → aiohttp → 127.0.0.1:$VLLM_PORT/<route>
     → stream SSE chunks back as they arrive, or yield parsed JSON once
 ```
 
@@ -48,9 +48,9 @@ boundary or the CLI; that is what makes vLLM upgrades a one-line `VLLM_VERSION` 
 
 ### 2. **Components**
 
-- `src/main.py`: container entrypoint — registers vLLM startup as a RunPod prestart
+- `src/main.py`: container entrypoint — registers vLLM startup as a Runpod prestart
   hook (builds the `vllm serve` command, manages the subprocess: health polling,
-  signal forwarding), then starts the RunPod loop.
+  signal forwarding), then starts the Runpod loop.
 - `src/args_builder.py`: pure-Python env var → CLI flag translation (allowlist of
   `vllm serve` flags + legacy aliases + `VLLM_EXTRA_ARGS` passthrough). No third-party
   imports, so it is fully unit-testable on CPU runners.
@@ -61,9 +61,9 @@ boundary or the CLI; that is what makes vLLM upgrades a one-line `VLLM_VERSION` 
 - `src/startup_errors.py`: regexes over the tail of vLLM's output that turn a known
   fatal startup failure (CUDA OOM, KV cache too small for `MAX_MODEL_LEN`, rejected
   flag, gated/missing model, out of disk) into one actionable sentence. Pure Python.
-- `src/handler.py`: the RunPod serverless handler; an aiohttp proxy that accepts three
+- `src/handler.py`: the Runpod serverless handler; an aiohttp proxy that accepts three
   input shapes:
-  1. `{"openai_route": ..., "openai_input": ...}` — RunPod's `/openai/*` passthrough
+  1. `{"openai_route": ..., "openai_input": ...}` — Runpod's `/openai/*` passthrough
   2. `{"route": ..., "body": ..., "method": ...}` — generic proxy to any vLLM route
      (`method` is optional: POST when a body is present, GET otherwise)
   3. `{"prompt"|"messages": ..., "sampling_params": ...}` — legacy shorthand, mapped to
@@ -111,11 +111,11 @@ VLLM_EXTRA_ARGS  >  env aliases (MODEL_NAME, ...)  >  env flag scan
 
 ```
 src/
-├── main.py            # Entrypoint: vLLM subprocess + RunPod loop lifecycle
+├── main.py            # Entrypoint: vLLM subprocess + Runpod loop lifecycle
 ├── args_builder.py    # env vars → `vllm serve` CLI flags (pure Python)
 ├── startup_errors.py  # fatal startup failure → actionable message (pure Python)
 ├── compile_cache.py   # full/read-only volume → compile cache in the container
-├── handler.py         # RunPod handler: aiohttp proxy to the vLLM server
+├── handler.py         # Runpod handler: aiohttp proxy to the vLLM server
 └── download_model.py  # Build-time model download (Option 2)
 ```
 
@@ -165,7 +165,7 @@ workers at container start.
   - Anything else (flaky download, bad host) → exit non-zero so the platform retries.
   Add a pattern only when a restart provably cannot help; a false positive here turns
   a transient failure into a worker that never recovers.
-- Request failures → the proxy yields a RunPod job error containing the vLLM HTTP
+- Request failures → the proxy yields a Runpod job error containing the vLLM HTTP
   status and body (vLLM's own OpenAI-compatible error payloads flow through unchanged).
 - If the vLLM process dies while serving, the next job gets an immediate
   "worker is unhealthy" error instead of hanging on a dead socket.
@@ -231,7 +231,7 @@ workers at container start.
 
 ### 3. **End-to-End**
 
-- `scripts/serverless_e2e_test.py` builds the image, deploys a real RunPod serverless
+- `scripts/serverless_e2e_test.py` builds the image, deploys a real Runpod serverless
   endpoint, and runs `.runpod/tests.json` against it. Model configs live in
   `configs/**/*.yaml` using `vllm serve` key names (`model`, `max-model-len`,
   `gpu-memory-utilization`), which the script converts to env vars
@@ -243,7 +243,7 @@ workers at container start.
 - **Runtime secrets**: `HF_TOKEN` reaches `vllm serve` through the inherited environment, not
   argv, so it stays out of `ps` output. The `Starting vLLM:` log line masks the value of any
   flag whose last word is `token`/`key`/`secret`/`password` (`args_builder.redact_argv`).
-- **Authentication**: handled by RunPod at the platform level (endpoint API key).
+- **Authentication**: handled by Runpod at the platform level (endpoint API key).
   The worker intentionally does not wire `VLLM_API_KEY`/`--api-key`; setting it has
   no effect. The internal vLLM server binds to loopback only and is never
   reachable from outside the worker container.

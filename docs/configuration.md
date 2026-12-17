@@ -1,9 +1,9 @@
 # Configuration Reference
 
-How to configure the RunPod serverless vLLM worker. The worker is a thin wrapper around
+How to configure the Runpod serverless vLLM worker. The worker is a thin wrapper around
 the official `vllm/vllm-openai` server image: at startup it builds a `vllm serve` command
 from your environment variables, waits for the server to report healthy, and then proxies
-RunPod jobs to it over localhost HTTP. All vLLM behavior is configured through env vars.
+Runpod jobs to it over localhost HTTP. All vLLM behavior is configured through env vars.
 
 ## How env vars become engine args
 
@@ -70,7 +70,7 @@ These are consumed by the wrapper itself, not passed to vLLM:
 | `MODEL_NAME`          | —       | Required. HF repo id or local path of the model.                        |
 | `HF_TOKEN`            | —       | Hugging Face token for gated/private models. Passed to vLLM via the environment, never as `--hf-token`. |
 | `BASE_PATH`           | `/runpod-volume` | Build arg, not read at runtime: the image derives `HF_HOME` and `VLLM_CACHE_ROOT` (`$BASE_PATH/vllm-cache`) from it at build time, so both caches persist on a network volume. Setting it on an endpoint moves neither; set `HF_HUB_CACHE` (model downloads) and `VLLM_CACHE_ROOT` (compile cache) directly. |
-| `MAX_CONCURRENCY`     | `30`    | Max concurrent jobs per worker (RunPod concurrency modifier). vLLM queues internally beyond this. |
+| `MAX_CONCURRENCY`     | `30`    | Max concurrent jobs per worker (Runpod concurrency modifier). vLLM queues internally beyond this. |
 | `VLLM_PORT`           | `8000`  | Loopback port the internal `vllm serve` binds to.                       |
 | `VLLM_STARTUP_TIMEOUT`| `1800`  | Seconds to wait for vLLM `/health` before failing the worker.           |
 | `REQUEST_TIMEOUT`     | `3600`  | Per-request timeout to the vLLM server, in seconds.                     |
@@ -78,7 +78,7 @@ These are consumed by the wrapper itself, not passed to vLLM:
 | `VLLM_CONFIG_FILE`    | —       | Path to a `vllm serve` YAML config file (`--config`).                   |
 
 `MAX_NUM_SEQS` has no worker-level default — without it, vLLM's own default applies —
-but RunPod Hub endpoints default it to 32. If you raise `MAX_CONCURRENCY` above 32
+but Runpod Hub endpoints default it to 32. If you raise `MAX_CONCURRENCY` above 32
 and want that much vLLM parallelism per worker, raise `MAX_NUM_SEQS` to match;
 an explicitly set `MAX_NUM_SEQS` overrides this default.
 
@@ -153,9 +153,9 @@ is gone:
 - `DEFAULT_BATCH_SIZE`, `DEFAULT_MIN_BATCH_SIZE`, `DEFAULT_BATCH_SIZE_GROWTH_FACTOR`,
   per-request `max_batch_size`/`min_batch_size`/`batch_size_growth_factor`, and
   `RAW_OPENAI_OUTPUT` — client-side output batching is gone; streaming now proxies
-  vLLM's SSE chunks directly (RunPod aggregate streaming is still used).
+  vLLM's SSE chunks directly (Runpod aggregate streaming is still used).
 - `SPECULATIVE_METHOD` et al. — use `SPECULATIVE_CONFIG` JSON.
-- `VLLM_API_KEY` — no longer wired to `--api-key`; RunPod authenticates callers at
+- `VLLM_API_KEY` — no longer wired to `--api-key`; Runpod authenticates callers at
   the platform and the internal vLLM server binds to loopback only, so the env var
   has no effect.
 - `TRANSFORMERS_VERSION` runtime reinstall — the `transformers` version is pinned by
