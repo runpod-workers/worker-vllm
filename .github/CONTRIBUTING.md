@@ -60,7 +60,7 @@ git push origin v2.8.0
 
 ```bash
 # Update test configuration in .runpod/tests.json
-# Tests run automatically via RunPod platform
+# Tests run automatically via Runpod platform
 ```
 
 ### Model Updates

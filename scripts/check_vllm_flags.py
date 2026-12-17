@@ -145,7 +145,7 @@ def check(snapshot: str | None, strict: bool) -> int:
     WRAPPER_OWNED = {
         "--host", "--port",  # pinned by main.py
         "--config",          # VLLM_CONFIG_FILE alias
-        "--api-key",         # unsupported by design: RunPod authenticates callers
+        "--api-key",         # unsupported by design: Runpod authenticates callers
     }
     worker_all = set().union(*worker.values(), set(REMOVED_FLAGS))
     for flag in sorted(set(upstream_cat) - worker_all - WRAPPER_OWNED):

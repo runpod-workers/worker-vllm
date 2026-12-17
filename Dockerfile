@@ -1,4 +1,4 @@
-# Worker image = official vLLM OpenAI server image + RunPod serverless wrapper.
+# Worker image = official vLLM OpenAI server image + Runpod serverless wrapper.
 # vLLM upgrades are now a single build ARG:
 #   docker buildx build --build-arg VLLM_VERSION=v0.23.0 ...
 ARG VLLM_VERSION=v0.35.0
@@ -6,7 +6,7 @@ FROM vllm/vllm-openai:${VLLM_VERSION}
 # Re-declare so the stage can reference it in RUN steps below.
 ARG VLLM_VERSION
 
-# RunPod serverless SDK + HTTP proxy deps (vLLM itself comes from the base image).
+# Runpod serverless SDK + HTTP proxy deps (vLLM itself comes from the base image).
 COPY builder/requirements.txt /requirements.txt
 RUN python3 -m ensurepip --upgrade 2>/dev/null || true \
     && python3 -m pip install --no-cache-dir -r /requirements.txt
@@ -38,7 +38,7 @@ ENV MODEL_NAME=$MODEL_NAME \
     TOKENIZER_REVISION=$TOKENIZER_REVISION \
     QUANTIZATION=$QUANTIZATION \
     BASE_PATH=$BASE_PATH \
-    # The RunPod network volume mounts at $BASE_PATH; keep the HF cache there so
+    # The Runpod network volume mounts at $BASE_PATH; keep the HF cache there so
     # model downloads persist across worker cold starts.
     HF_HOME="${BASE_PATH}/huggingface-cache/hub" \
     HUGGINGFACE_HUB_CACHE="${BASE_PATH}/huggingface-cache/hub" \

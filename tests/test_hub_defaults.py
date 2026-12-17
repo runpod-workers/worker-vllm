@@ -1,6 +1,6 @@
 """Hub template defaults must stay deliberate.
 
-`.runpod/hub.json` is what the RunPod Hub form prefills for new endpoints. The
+`.runpod/hub.json` is what the Runpod Hub form prefills for new endpoints. The
 MAX_NUM_SEQS default of 32 keeps workers conservative on smaller GPUs while
 leaving an explicitly set value authoritative (issue #366); there is no
 code-level default and no MAX_CONCURRENCY coupling behind it.

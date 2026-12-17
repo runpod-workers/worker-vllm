@@ -1,6 +1,6 @@
 """Caches that must live under BASE_PATH so they persist on a network volume.
 
-The RunPod network volume mounts at BASE_PATH (default /runpod-volume). Any
+The Runpod network volume mounts at BASE_PATH (default /runpod-volume). Any
 cache left at its default under ~/.cache is lost on every cold start, so the
 image env points both the HF cache and vLLM's torch.compile cache there.
 """

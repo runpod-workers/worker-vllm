@@ -1,4 +1,4 @@
-"""RunPod Serverless handler that proxies jobs to the local vLLM OpenAI server.
+"""Runpod Serverless handler that proxies jobs to the local vLLM OpenAI server.
 
 `main.py` starts vLLM in a prestart hook before this handler runs. Permanent
 startup failures set `startup_error`, which is returned for every job. The
@@ -6,7 +6,7 @@ worker never imports vLLM.
 
 Accepted job input shapes (all under job["input"]):
 
-1. RunPod OpenAI passthrough (what the platform sends on /openai/v1/...):
+1. Runpod OpenAI passthrough (what the platform sends on /openai/v1/...):
        {"openai_route": "/v1/chat/completions", "openai_input": {...}}
 2. Generic proxy to any vLLM route:
        {"route": "/v1/completions", "body": {...}, "method": "POST"}

@@ -55,7 +55,7 @@ ENV_ALIASES = {
 # --host/--port are pinned by main.py, --config comes from the VLLM_CONFIG_FILE
 # alias, --model has the MODEL_NAME alias. --api-key stays reserved because the
 # worker intentionally does not support it: the internal server binds to
-# loopback only and RunPod authenticates callers at the platform. HF_TOKEN is
+# loopback only and Runpod authenticates callers at the platform. HF_TOKEN is
 # reserved so the token never lands on the command line (where `ps` and the
 # launch log would show it): vLLM's --hf-token defaults to huggingface_hub's
 # own lookup, which reads HF_TOKEN from the environment the child inherits.

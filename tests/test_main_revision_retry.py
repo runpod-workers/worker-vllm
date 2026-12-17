@@ -23,7 +23,7 @@ GATED = "huggingface_hub.errors.GatedRepoError: 401 Client Error: Cannot access 
 
 @pytest.fixture
 def harness(monkeypatch, fake_sdk):
-    """Run main() without vLLM, the RunPod SDK, or a GPU.
+    """Run main() without vLLM, the Runpod SDK, or a GPU.
 
     Returns a driver: call it with the outputs each launch attempt should die
     with (None = the attempt becomes healthy) and it returns the handler module

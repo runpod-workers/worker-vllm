@@ -1,4 +1,4 @@
-"""Container entrypoint: start RunPod serverless with vLLM startup as a prestart hook.
+"""Container entrypoint: start Runpod serverless with vLLM startup as a prestart hook.
 
 The worker never imports vLLM. The prestart hook builds the CLI from environment
 variables (see args_builder.py), launches `vllm serve` on the loopback interface,
