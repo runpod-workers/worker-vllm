@@ -213,6 +213,37 @@ def _run_against(route_handler, stream: bool, timeout: float = 0.5) -> list:
     return asyncio.run(run())
 
 
+class TestNonStreamingResponses:
+    def test_plain_text_metrics(self):
+        from aiohttp import web
+
+        metrics = "# TYPE vllm:num_requests_running gauge\nvllm:num_requests_running 2.0\n"
+
+        async def respond(request):
+            return web.Response(text=metrics, headers={"Content-Type": "text/plain; version=0.0.4; charset=utf-8"})
+
+        assert _run_against(respond, stream=False) == [metrics]
+
+    def test_json_with_plain_text_header_is_still_parsed(self):
+        from aiohttp import web
+
+        async def respond(request):
+            return web.Response(text='{"choices": []}')
+
+        assert _run_against(respond, stream=False) == [{"choices": []}]
+
+    def test_invalid_json_is_not_returned_as_plain_text(self):
+        import json
+
+        from aiohttp import web
+
+        async def respond(request):
+            return web.Response(text='{"choices":', content_type="application/json")
+
+        with pytest.raises(json.JSONDecodeError):
+            _run_against(respond, stream=False)
+
+
 async def _never_responds(request):
     import asyncio
 
