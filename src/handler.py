@@ -16,11 +16,12 @@ Accepted job input shapes (all under job["input"]):
        {"messages": [...], "sampling_params": {...}, "stream": true}
 
 When the request body has "stream": true, raw SSE chunks are yielded as they
-arrive; otherwise the parsed JSON response is yielded once.
+arrive. Other responses yield parsed JSON or plain text (e.g. /metrics) once.
 """
 
 import asyncio
 import codecs
+import json
 import logging
 import os
 from typing import Any, AsyncGenerator, Optional, Tuple
@@ -166,7 +167,15 @@ async def handler(job: dict) -> AsyncGenerator[Any, None]:
                     if tail:
                         yield tail
                 else:
-                    yield await resp.json(content_type=None)
+                    try:
+                        result = await resp.json(content_type=None)
+                    except json.JSONDecodeError:
+                        # Some servers label JSON as text/plain. Try JSON first,
+                        # but preserve actual text such as Prometheus metrics.
+                        if resp.content_type != "text/plain":
+                            raise
+                        result = await resp.text()
+                    yield result
     except aiohttp.ClientError as e:
         logging.exception("Request to vLLM failed")
         yield _error(f"Request to vLLM failed: {e}")
